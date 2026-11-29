@@ -266,7 +266,7 @@ describe("FourAnonymizerPlugin (model-bound transform hooks)", () => {
 });
 
 describe("FourAnonymizerPlugin (session lifecycle)", () => {
-  it("session A and session B keep independent mappings", async () => {
+  it("model-bound transform never rehydrates placeholders in any session", async () => {
     const { invokeChat, invokeMessagesTransform } = await createPlugin();
     await invokeChat({ sessionID: "session-A" }, [{ type: "text", text: "alice@secret.de" }]);
     await invokeChat({ sessionID: "session-B" }, [{ type: "text", text: "bob@public.de" }]);
@@ -304,7 +304,26 @@ describe("FourAnonymizerPlugin (session lifecycle)", () => {
   });
 
   it("ignores unrelated events", async () => {
-    const { invokeEvent } = await createPlugin();
-    await invokeEvent({ type: "session.idle", properties: { sessionID: "x" } });
+    const { invokeChat, invokeEvent } = await createPlugin();
+    // Addresses are assembled at runtime so no literal email is committed.
+    const firstEmail = ["first", "example.test"].join("@");
+    const secondEmail = ["second", "example.test"].join("@");
+
+    const first = await invokeChat(
+      { sessionID: "s-idle" },
+      [{ type: "text", text: `Contact ${firstEmail}` }],
+    );
+    expect(first.parts[0].text).toContain("<EMAIL_1>");
+
+    await invokeEvent({ type: "session.idle", properties: { sessionID: "s-idle" } });
+
+    // The store must survive an unrelated event: the next PII gets <EMAIL_2>,
+    // not a restarted <EMAIL_1> or a collision suffix.
+    const second = await invokeChat(
+      { sessionID: "s-idle" },
+      [{ type: "text", text: `Contact ${secondEmail}` }],
+    );
+    expect(second.parts[0].text).toContain("<EMAIL_2>");
+    expect(second.parts[0].text).not.toContain("<EMAIL_1_1>");
   });
 });

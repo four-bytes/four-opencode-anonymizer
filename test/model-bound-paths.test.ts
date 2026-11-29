@@ -1,4 +1,4 @@
-import { describe, it, expect } from "bun:test";
+import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import type { ModeConfig } from "../src/modes.js";
 import { FourAnonymizerPlugin } from "../src/four-opencode-anonymizer.js";
 import { anonymizeValue } from "../src/model-bound.js";
@@ -6,6 +6,23 @@ import { RegexDetector } from "../src/detectors/regex.js";
 import { getModeConfig } from "../src/modes.js";
 import { createSessionStore } from "../src/session-store.js";
 import { rehydrateForDisplay } from "../src/rehydrate.js";
+
+// These assertions only hold in a reversible mode: pin it instead of
+// inheriting whatever FOUR_ANON_MODE the environment happens to set.
+let previousAnonMode: string | undefined;
+
+beforeEach(() => {
+  previousAnonMode = process.env.FOUR_ANON_MODE;
+  process.env.FOUR_ANON_MODE = "redact_for_llm";
+});
+
+afterEach(() => {
+  if (previousAnonMode === undefined) {
+    delete process.env.FOUR_ANON_MODE;
+  } else {
+    process.env.FOUR_ANON_MODE = previousAnonMode;
+  }
+});
 
 /**
  * Synthetic multi-turn test for the model-bound path map.

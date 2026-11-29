@@ -89,8 +89,10 @@ export const FourAnonymizerPlugin: Plugin = async (ctx) => {
             piiTypes: [...allPiiTypes],
           });
         }
-      } catch {
-        // Non-blocking
+      } catch (error) {
+        log("warn", "chat.message failed", {
+          error: error instanceof Error ? error.message : String(error),
+        });
       }
     },
 
@@ -110,8 +112,10 @@ export const FourAnonymizerPlugin: Plugin = async (ctx) => {
             sessionId: input.sessionID,
           });
         }
-      } catch {
-        // Non-blocking
+      } catch (error) {
+        log("warn", "experimental.text.complete failed", {
+          error: error instanceof Error ? error.message : String(error),
+        });
       }
     },
 
@@ -150,8 +154,10 @@ export const FourAnonymizerPlugin: Plugin = async (ctx) => {
             sessionId: sid,
           });
         }
-      } catch {
-        // Non-blocking
+      } catch (error) {
+        log("warn", "tool.execute.after failed", {
+          error: error instanceof Error ? error.message : String(error),
+        });
       }
     },
 
@@ -173,8 +179,10 @@ export const FourAnonymizerPlugin: Plugin = async (ctx) => {
           });
           logDebugEvent("model-transform", { mode: mode.mode, totalPiiCount: count });
         }
-      } catch {
-        // Non-blocking
+      } catch (error) {
+        log("warn", "experimental.chat.messages.transform failed", {
+          error: error instanceof Error ? error.message : String(error),
+        });
       }
     },
 
@@ -190,8 +198,10 @@ export const FourAnonymizerPlugin: Plugin = async (ctx) => {
             sessionId: input.sessionID,
           });
         }
-      } catch {
-        // Non-blocking
+      } catch (error) {
+        log("warn", "experimental.chat.system.transform failed", {
+          error: error instanceof Error ? error.message : String(error),
+        });
       }
     },
 
@@ -204,8 +214,10 @@ export const FourAnonymizerPlugin: Plugin = async (ctx) => {
           sessions.delete(sessionId);
           log("debug", `session store cleared`, { sessionId });
         }
-      } catch {
-        // Non-blocking
+      } catch (error) {
+        log("warn", "event failed", {
+          error: error instanceof Error ? error.message : String(error),
+        });
       }
     },
 
